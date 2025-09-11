@@ -1,17 +1,30 @@
 # AI (FastAPI) 담당자 가이드
 
-## 역할
-- Fake/Real 모드 제공
-- Real 모드: PyTorch `.pth` 모델 + OpenAI API
+## 1. 역할 및 구조
+- 이미지 분류, 유사 이미지 검색, 입양 문구 생성 담당
+- Fake/Real 모드: 개발 편의(Fake) ↔ 실제 모델 추론(Real)
+- Real: PyTorch 모델 + OpenAI API 조합
 
-## 실행
+## 2. 디렉터리 구조
+```
+ai-service/
+  app/
+    main.py          # FastAPI 엔트리
+    ai_fake.py       # Fake 모드 로직
+    ai_real.py       # 실제 모델/오픈AI 호출 로직
+    util.py          # 공통 유틸 (전처리 등)
+  models/            # .pth, 클래스 맵 JSON
+  index/             # (선택) 유사 검색 인덱스/캐시
+```
+
+## 3. 실행 & 헬스체크
 ```bash
 docker compose up -d ai
 curl http://localhost:8000/health
 ```
 
-## 개발 핫리로드
-docker-compose.override.yml 작성:
+## 4. 개발 핫리로드 설정
+`docker-compose.override.yml` 예시:
 ```yaml
 services:
   ai:
@@ -21,21 +34,125 @@ services:
       - ./ai-service/models:/app/models
       - ./ai-service/index:/app/index
 ```
+
+## 5. 환경 변수 (.env)
+| 변수 | 설명 | 예시 |
+|------|------|------|
+| AI_MODE | fake / real 모드 | real |
+| MODEL_PTH_PATH | PyTorch 모델 경로 | /app/models/dog_resnet50_120.pth |
+| CLASS_MAP_PATH | id-label 맵 | /app/models/id2label_120.json |
+| OPENAI_API_KEY | OpenAI Key | sk-xxxx |
+| OPENAI_MODEL | 문구 생성 모델명 | gpt-4o-mini |
+| TOPK | 유사 검색 반환 개수 | 5 |
+
+## 6. 추론 파이프라인 (분류)
+| 단계 | 내용 | 구현 위치 |
+|------|------|-----------|
+| 입력 수신 | multipart 이미지 수신 | main.py 엔드포인트 |
+| 디코딩/전처리 | PIL 변환, Resize, Normalize | util.py 또는 ai_real.py |
+| 모델 추론 | no_grad() forward | ai_real.py |
+| 후처리 | Softmax, Top-1 선택 | ai_real.py |
+| 매핑 | 클래스 ID → 텍스트 | CLASS_MAP_PATH 로딩 |
+| 응답 구성 | breed, confidence | main.py |
+
+## 7. 유사 이미지 검색 개요
+(추정 구조) 임베딩 추출 → 벡터 거리 계산(코사인/유클리드) → Top-K
+- 인덱스 크기 커질 경우 FAISS / Qdrant 전환 고려
+
+## 8. 성능 최적화 팁
+| 영역 | 방법 |
+|------|------|
+| 모델 로딩 | 애플리케이션 시작 시 1회 로딩 (전역 singleton) |
+| Warm-up | 첫 더미 이미지로 추론 수행 |
+| Batch | (향후) 다중 이미지 batch 처리 |
+| Precision | FP16 변환 (GPU 사용 시) |
+| 캐싱 | 동일 이미지 해시(MD5) → 결과 캐시 |
+
+## 9. 테스트 절차
 ```bash
-docker compose up -d ai
+# 1. 헬스체크
+curl http://localhost:8000/health
+# 2. 품종 분류
+curl -F "file=@dog.jpg" http://localhost:8000/classify
+# 3. 유사 이미지 검색
+curl -F "file=@dog.jpg" http://localhost:8000/search-similar
+# 4. 입양 문구 생성
+curl -H 'Content-Type: application/json' -d '{"name":"초코","breed":"푸들","age":2}' http://localhost:8000/adoption-copy
 ```
 
-## 환경 변수 (.env)
-```
-AI_MODE=fake|real
-MODEL_PTH_PATH=/app/models/dog_resnet50_120.pth
-CLASS_MAP_PATH=/app/models/id2label_120.json
-OPENAI_API_KEY=sk-xxxx
-OPENAI_MODEL=gpt-4o-mini
-TOPK=5
-```
+## 10. 에러 코드(제안)
+| 코드 | 설명 |
+|------|------|
+| MODEL_LOAD_FAIL | 모델 파일 로딩 실패 |
+| PREPROCESS_FAIL | 이미지 전처리 실패 |
+| INFERENCE_FAIL | 추론 실패 |
+| OPENAI_FAIL | OpenAI 호출 오류 |
+| INVALID_FILE | 잘못된/누락된 파일 |
 
-## 체크리스트
-- [ ] Fake/Real 정상 전환
-- [ ] pth/클래스맵 로딩 확인
-- [ ] OpenAI 키 .env에서만
+## 11. 트러블슈팅
+| 증상 | 원인 | 해결 |
+|------|------|------|
+| 500 모델 로딩 실패 | 경로/파일 손상 | 경로 재확인 + 예비 파일 교체 |
+| confidence 0 근처 | 잘못된 전처리 | Normalize 파이프라인 점검 |
+| OpenAI timeout | 네트워크/쿼터 | 재시도 + Fake 모드 전환 |
+| 응답 지연 | 초기 로딩 | Warm-up 또는 경량 모델 |
+
+## 12. 향후 로드맵
+| 항목 | 설명 |
+|------|------|
+| 벡터 DB 연동 | FAISS/Qdrant 도입 |
+| 모델 버저닝 | MLflow 또는 S3 경로 버저닝 |
+| A/B 추론 | 다중 모델 비교 실험 |
+| Observability | Prometheus 지표(export latency, fail rate) |
+
+## 13. 참고 링크
+- FastAPI: https://fastapi.tiangolo.com/
+- PyTorch: https://pytorch.org/docs/stable/index.html
+- OpenAI API: https://platform.openai.com/docs
+
+## 14. 체크리스트(최종)
+- [ ] AI_MODE 기대값 확인
+- [ ] 모델/클래스맵 로딩 로그 출력
+- [ ] 헬스엔드포인트 200
+- [ ] 3개 주요 기능 테스트 통과
+- [ ] 에러 발생 시 코드/메시지 표준화
+
+## 15. 모델 버저닝 전략 (제안)
+| 항목 | 방법 |
+|------|------|
+| 버전 태깅 | 파일명에 v숫자 (`model_v1.pth`) |
+| 변경 기록 | 위키/CHANGELOG 섹션 추가 |
+| 롤백 | 이전 버전 파일 유지 후 심볼릭 링크 전환 |
+
+## 16. 관측성(Observability)
+| 지표 | 설명 |
+|------|------|
+| inference_latency_ms | 단일 추론 소요 시간 |
+| inference_fail_total | 실패 횟수 누적 |
+| openai_latency_ms | 외부 API 호출 시간 |
+| mode_active | fake=0 / real=1 상태 |
+
+## 17. 보안 & 데이터 정책
+| 항목 | 원칙 |
+|------|------|
+| API Key 관리 | .env / Secret Manager, Git 미커밋 |
+| 업로드 파일 보존 | 추론 후 즉시 메모리 해제, 디스크 미저장 권장 |
+| 로그 개인정보 | 사용자 이미지/민감정보 기록 금지 |
+| Rate Limit (추후) | IP/토큰 기반 제한 적용 |
+
+## 18. 운영 체크 플로우(일일)
+1. AI 컨테이너 로그 에러율 확인
+2. 헬스엔드포인트 상태 200
+3. 추론 1회 수동 테스트
+4. OpenAI 사용량 모니터링 (쿼터 임계치 확인)
+
+## 19. 긴급 대응 프로세스(예시)
+| 상황 | 조치 |
+|------|------|
+| 모델 추론 전면 실패 | Fake 모드 전환 + 알림 |
+| OpenAI 연속 타임아웃 | 재시도 로직 축소 + 임시 비활성 안내 |
+| 메모리 누수 의심 | 컨테이너 재시작 + 메모리 사용량 기록 |
+
+## 20. 문서 동기화
+- 본 가이드 갱신 시 Home.md 변경 로그 업데이트 권장
+- 환경 변수 추가 시 Dev-HowTo/Architecture 반영
