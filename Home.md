@@ -1,87 +1,50 @@
 # Home
 
-해커톤 프로젝트 위키에 오신 것을 환영합니다!
+프로젝트 위키에 오신 것을 환영합니다. 이 문서는 빠르게 시작하고, 필요한 정보를 빠르게 찾을 수 있도록 구성되었습니다.
 
-이 위키는 프로젝트의 전체 구조, API 명세, 개발 방법, 트러블슈팅 등 실무에 필요한 모든 정보를 제공합니다.
+## 빠른 시작 (Quick Start)
+1) `.env.example`를 `.env`로 복사합니다.
+2) 아래 명령으로 전체 스택을 빌드/실행합니다.
+	```bash
+	docker compose build
+	docker compose up -d
+	```
+3) 접속 URL
+	- Web (Nginx): http://localhost:8080
+	- Spring Swagger: http://localhost:8081/swagger
+	- AI Vision Health: http://localhost:8000/health
 
-## 1. 목차 (핵심)
-- [[01-Architecture]] : 전체 시스템 구조와 기술 스택
-- [[02-API-Spec]] : API 엔드포인트 및 예시
-- [[03-Dev-HowTo]] : 개발 환경 세팅, 실행 방법, 문제 해결 팁
-- [[GUIDE_AI]] : AI 서비스 담당 가이드
-- [[GUIDE_FRONTEND]] : 프론트엔드 담당 가이드
-- [[GUIDE_SPRING]] : Spring 백엔드 가이드
+포트 요약
+| 구성 | 컨테이너 | 호스트 기본 |
+|------|----------|-------------|
+| Nginx | 80 | 8080 |
+| Spring | 8080 | 8081 |
+| ai-vision | 8000 | 8000 |
+| ai-chatbot | 8001 | 8001 |
 
-## 2. 확장 목차 (운영 & 품질)
-| 분류 | 문서/섹션 |
-|------|-----------|
-| 운영 | Docker, 로그, 헬스체크, 배포 전략(향후) |
-| 품질 | 테스트 전략, 에러 코드 표준, 로깅 규칙 |
-| 협업 | 브랜치 전략, 커밋 메시지, PR 리뷰 체크리스트 |
-| 개선 | 성능/확장/보안 로드맵 (아키텍처 문서 8~12절) |
+## 문서 네비게이션
+- [[01-Architecture]]: 전체 시스템 구조/기술 스택/흐름
+- [[02-API-Spec]]: API 엔드포인트, 응답 포맷, curl 예시
+- [[03-Dev-HowTo]]: 개발 환경 세팅, Docker 사용법, 팁
+- [[GUIDE_SPRING]]: Spring(백엔드) 가이드 (Maven 기반)
+- [[GUIDE_AI]]: AI(FastAPI) 가이드 (모델 파일/헬스체크, CPU/GPU 실행)
+- [[GUIDE_FRONTEND]]: 프론트엔드 가이드 (정적 자원/연동)
 
-## 3. 빠른 시작
-1. `.env.example` → `.env` 복사
-2. `docker compose build && docker compose up -d`
-3. 브라우저에서 `http://localhost/` 접속
-4. 이미지 업로드 → 결과 확인
+## 트러블슈팅 (Troubleshooting)
+- 502 Bad Gateway: 대상 서비스 로그 확인 → 컨테이너 재시작
+- 포트 충돌(8080/8081/8000): `.env`에서 포트 변경 후 재기동
+- OpenAI 오류: `OPENAI_API_KEY` 설정 여부, 네트워크 상태 점검
 
-## 4. Docker 초보자 안내
-| 명령 | 설명 |
-|------|------|
-| docker compose build | 이미지(실행 템플릿) 생성 |
-| docker compose up -d | 컨테이너(실행 프로세스) 실행 |
-| docker compose ps | 실행 중 컨테이너 목록 |
-| docker compose logs -f <svc> | 실시간 로그 추적 |
-| docker compose restart <svc> | 특정 서비스 재시작 |
-| docker compose down | 중지 + 네트워크 제거 |
-| docker compose down -v | + 볼륨 데이터 제거 (주의) |
+## 협업 규칙 (간단 요약)
+- 브랜치: `feat/`, `fix/`, `docs/`, `chore/`
+- 커밋: `<type>: <요약>` (예: `feat: add classify api`)
+- PR: 변경 요약, 테스트 방법, (프론트) 스크린샷 포함
 
-## 5. 자주 묻는 질문(FAQ)
-| 질문 | 답변 |
-|------|------|
-| 처음 무엇을 읽나요? | 01-Architecture → 03-Dev-HowTo 순 |
-| API 테스트 어떻게 하나요? | 02-API-Spec curl 예시 활용 |
-| 모델이 안 돌아가요 | GUIDE_AI 체크리스트 참고 |
-| 502 에러가 나요 | AI 컨테이너/로그 확인 후 재시작 |
-
-## 6. 협업 규칙
-| 항목 | 규칙 |
-|------|------|
-| 브랜치 네이밍 | feat/, fix/, docs/, chore/ 접두어 |
-| 커밋 메시지 | 형식: <type>: <요약> (예: feat: add classify api) |
-| PR 필수 항목 | 변경 요약, 테스트 방법, 스크린샷(프론트 변경 시) |
-| 리뷰 기준 | 기능 정상, 사이드이펙트 없음, 문서 최신화 |
-
-## 7. 변경 로그 (요약)
-| 날짜 | 내용 |
-|------|------|
-| 2025-09-11 | 위키 구조 대폭 정비, 가이드 상세화 |
-
-## 8. 용어집(Glossary)
-| 용어 | 설명 |
-|------|------|
-| 추론(Inference) | 학습된 모델로 예측 수행 |
-| 임베딩(Embedding) | 고차원 의미를 벡터로 표현 |
-| Top-K | 점수 상위 K개 결과 |
-| Fake 모드 | 실제 추론 없이 더미 응답 생성 |
-| 헬스체크 | 서비스 정상 여부 확인용 엔드포인트 |
-
-## 9. 참고 자료
-- GitHub Wiki: https://docs.github.com/en/communities/documenting-your-project-with-wikis/about-wikis
-- Markdown: https://guides.github.com/features/mastering-markdown/
+## 참고 링크
 - FastAPI: https://fastapi.tiangolo.com/
-- Spring: https://spring.io/projects/spring-boot
+- Spring Boot: https://spring.io/projects/spring-boot
 - Bootstrap: https://getbootstrap.com/
 - PyTorch: https://pytorch.org/docs/stable/index.html
 
-## 10. 유지보수 원칙
-| 상황 | 실행 |
-|------|------|
-| 기능 추가 | 관련 위키 문서 즉시 업데이트 |
-| 에러 발견 | 재현 절차/로그 위키 기록 |
-| 성능 저하 | 측정치 + 병목 원인 기록 |
-| 의존성 변경 | 버전 및 영향 요약 |
-
 ---
-모든 팀원이 위키를 적극 활용하고 개선해주세요. 발견한 개선점은 바로 PR 또는 위키 수정으로 반영 바랍니다.
+항상 문서를 실제 코드 상태와 동기화해 주세요. 개선 제안은 위키 수정이나 PR로 바로 환영합니다.

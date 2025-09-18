@@ -1,9 +1,10 @@
 # AI (FastAPI) 담당자 가이드
 
+[Home](Home) · [Architecture](01-Architecture) · [API](02-API-Spec) · [Dev HowTo](03-Dev-HowTo) · [FAQ](FAQ) · [Troubleshooting](Troubleshooting)
+
 ## 1. 역할 및 구조
 - 이미지 분류, 유사 이미지 검색, 입양 문구 생성 담당
-- Fake/Real 모드: 개발 편의(Fake) ↔ 실제 모델 추론(Real)
-- Real: PyTorch 모델 + OpenAI API 조합
+− 모델: PyTorch 기반 분류 + OpenAI(문구 생성)
 
 ## 2. 디렉터리 구조
 ```
@@ -18,10 +19,23 @@ ai-service/
 ```
 
 ## 3. 실행 & 헬스체크
-```bash
-docker compose up -d ai
+CPU(기본, 모든 OS)와 GPU(Linux/WSL2, NVIDIA) 실행을 분리합니다.
+
+### CPU (기본)
+```powershell
+docker compose build ai-vision
+docker compose up -d ai-vision
 curl http://localhost:8000/health
 ```
+
+### GPU (Linux/WSL2, NVIDIA)
+사전 준비: NVIDIA 드라이버 + nvidia-container-toolkit 설치
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.gpu.yml build ai-vision
+docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d ai-vision
+curl http://localhost:8000/health
+```
+참고: macOS의 Docker는 호스트 GPU에 접근할 수 없으므로 CPU로 자동 동작합니다.
 
 ## 4. 개발 핫리로드 설정
 `docker-compose.override.yml` 예시:
@@ -38,12 +52,13 @@ services:
 ## 5. 환경 변수 (.env)
 | 변수 | 설명 | 예시 |
 |------|------|------|
-| AI_MODE | fake / real 모드 | real |
 | MODEL_PTH_PATH | PyTorch 모델 경로 | /app/models/dog_resnet50_120.pth |
 | CLASS_MAP_PATH | id-label 맵 | /app/models/id2label_120.json |
 | OPENAI_API_KEY | OpenAI Key | sk-xxxx |
 | OPENAI_MODEL | 문구 생성 모델명 | gpt-4o-mini |
 | TOPK | 유사 검색 반환 개수 | 5 |
+
+추론 디바이스는 코드에서 자동 선택됩니다: CUDA > MPS(맥 네이티브) > CPU
 
 ## 6. 추론 파이프라인 (분류)
 | 단계 | 내용 | 구현 위치 |
@@ -66,6 +81,11 @@ services:
 | Warm-up | 첫 더미 이미지로 추론 수행 |
 | Batch | (향후) 다중 이미지 batch 처리 |
 | Precision | FP16 변환 (GPU 사용 시) |
+## 8.5 이미지 경량화 전략
+- CPU 이미지: `python:3.11-slim` + CPU 전용 PyTorch 휠
+- GPU 이미지: `nvidia/cuda:12.1.1-cudnn8-runtime` + cu121 휠
+- `.dockerignore`로 `app/dog_breed/`, `models/`, `index/` 제외 (Compose 볼륨으로 제공)
+- OpenCV는 headless, apt는 `--no-install-recommends` 사용
 | 캐싱 | 동일 이미지 해시(MD5) → 결과 캐시 |
 
 ## 9. 테스트 절차
@@ -111,7 +131,6 @@ curl -H 'Content-Type: application/json' -d '{"name":"초코","breed":"푸들","
 - OpenAI API: https://platform.openai.com/docs
 
 ## 14. 체크리스트(최종)
-- [ ] AI_MODE 기대값 확인
 - [ ] 모델/클래스맵 로딩 로그 출력
 - [ ] 헬스엔드포인트 200
 - [ ] 3개 주요 기능 테스트 통과

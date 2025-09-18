@@ -1,12 +1,14 @@
 # 03 Dev HowTo
 
+[Home](Home) · [Architecture](01-Architecture) · [API](02-API-Spec) · [Dev HowTo](03-Dev-HowTo) · [FAQ](FAQ) · [Troubleshooting](Troubleshooting)
+
 ## 1. 공통 개발 환경 세팅
 1. 환경 변수 파일 복사
    ```bash
    cp .env.example .env
    ```
 2. 전체 서비스 빌드 및 실행
-   ```bash
+   ```powershell
    docker compose build
    docker compose up -d
    ```
@@ -47,26 +49,38 @@ docker compose down -v
 ## 4. 백엔드(Spring Boot) 개발
 ```bash
 cd backend-spring
-./gradlew bootRun
+mvn -q -e -B spring-boot:run
 ```
-- 코드 변경 후 자동 리빌드 (Gradle Daemon)
-- API 문서 확인: http://localhost:8080/swagger
+- API 문서 확인(Compose): http://localhost:8081/swagger
 
 ## 5. AI 서비스(FastAPI) 개발
-```bash
+```powershell
 cd ai-service/app
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 헬스체크:
-```bash
+```powershell
 curl http://localhost:8000/health
 ```
+
+### CPU/GPU 실행 (Docker Compose)
+- CPU (기본)
+   ```powershell
+   docker compose build ai-vision
+   docker compose up -d ai-vision
+   ```
+- GPU (Linux/WSL2, NVIDIA)
+   - 전제: NVIDIA 드라이버 + nvidia-container-toolkit 설치
+   ```powershell
+   docker compose -f docker-compose.yml -f docker-compose.gpu.yml build ai-vision
+   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d ai-vision
+   ```
 
 ## 6. 품질 체크 (권장)
 | 항목 | 도구/방법 |
 |------|-----------|
 | 코드 스타일 (Python) | black / isort (추가 가능) |
-| 의존성 업데이트 | requirements.txt / build.gradle 주기 점검 |
+| 의존성 업데이트 | requirements.txt / pom.xml 주기 점검 |
 | 로그 정합성 | 공통 requestId 포함 여부 |
 | 오류 재현 | 에러 상황 재현 후 문서화 |
 
@@ -100,7 +114,7 @@ docker volume prune -f
 - 포트 충돌: `.env` 포트 변경 후 재시작
 - 메모리 부족: 불필요 컨테이너/이미지 정리
 - 의존성 미적용: Python `pip install -r requirements.txt` 후 이미지 재빌드
-- Gradle 캐시 문제: `./gradlew --stop && ./gradlew clean build`
+- Maven 캐시 문제: `mvn -U -e -B dependency:purge-local-repository`
 
 ## 11. 협업 권장 워크플로우
 | 단계 | 설명 |
