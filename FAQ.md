@@ -6,7 +6,7 @@
 - [[01-Architecture]]로 전체 구조 파악 → [[03-Dev-HowTo]]의 빠른 시작을 따라 실행하세요.
 
 ## 2) 포트는 어디서 바꾸나요?
-- `.env`에서 NGINX_PORT(8080), SPRING_PORT(8081), AI_VISION_PORT(8000), AI_CHATBOT_PORT(8001)를 필요에 맞게 변경 후 `docker compose up -d`로 재기동합니다.
+- `.env`에서 NGINX_PORT(8085), SPRING_PORT(8081), AI_VISION_PORT(8000), AI_CHATBOT_PORT(8001)를 필요에 맞게 변경 후 `docker compose up -d`로 재기동합니다.
 
 ## 3) Swagger 주소가 뭐죠?
 - Spring Swagger: http://localhost:8081/swagger (Docker Compose로 실행 시)

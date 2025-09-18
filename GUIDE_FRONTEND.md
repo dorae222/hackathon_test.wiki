@@ -22,7 +22,7 @@ frontend/
 docker compose up -d nginx
 # Windows는 브라우저에서 직접 입력
 # macOS는 'open' 명령 사용 가능
-open http://localhost:8080
+open http://localhost:8085
 ```
 
 ## 4. 주요 기능 흐름

@@ -109,11 +109,11 @@
 ## 8. 테스트 예시 (curl)
 ```bash
 # 품종 분류 (through Nginx)
-echo "curl classify" && curl -F "file=@dog.jpg" http://localhost:8080/api/v1/dogs/classify
+echo "curl classify" && curl -F "file=@dog.jpg" http://localhost:8085/api/v1/dogs/classify
 
 # 유사 이미지 검색
-curl -F "file=@dog.jpg" http://localhost:8080/api/v1/dogs/search-similar
+curl -F "file=@dog.jpg" http://localhost:8085/api/v1/dogs/search-similar
 
 # 입양 문구 생성
-curl -H 'Content-Type: application/json' -d '{"name":"초코","breed":"푸들","age":2}' http://localhost:8080/api/v1/text/adoption-copy
+curl -H 'Content-Type: application/json' -d '{"name":"초코","breed":"푸들","age":2}' http://localhost:8085/api/v1/text/adoption-copy
 ```

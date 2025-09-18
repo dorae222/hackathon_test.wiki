@@ -8,7 +8,7 @@
 ## 2. 컴포넌트 개요
 | 컴포넌트 | 기술 | 역할 | 주요 포트 |
 |----------|------|------|-----------|
-| Nginx | Nginx | 정적 자원 서빙, 리버스 프록시 | 80 (host 8080) |
+| Nginx | Nginx | 정적 자원 서빙, 리버스 프록시 | 80 (host 8085) |
 | Web (Browser) | HTML/CSS/JS (Bootstrap) | 사용자 인터페이스 | - |
 | Spring API | Spring Boot (Java) | 비즈니스 로직, API 게이트웨이 | 8080 (host 8081) |
 | AI Service | FastAPI (Python) | 이미지 분류, 유사 검색, 문구 생성 | 8000 |

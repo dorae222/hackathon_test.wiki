@@ -6,7 +6,7 @@
 - 컨테이너 상태: `docker compose ps`
 - 개별 서비스 로그: `docker compose logs -f <service>` (예: `nginx`, `backend-spring`, `ai-vision-service`, `ai-chatbot`)
 - 헬스체크/Swagger로 직접 확인
-  - Nginx: http://localhost:8080 (변경 시 `.env`의 NGINX_PORT 참고)
+  - Nginx: http://localhost:8085 (변경 시 `.env`의 NGINX_PORT 참고)
   - Spring Swagger: http://localhost:8081/swagger (변경 시 `.env`의 SPRING_PORT 참고)
   - ai-vision: http://localhost:8000/health (변경 시 `.env`의 AI_PORT 참고)
 
@@ -21,13 +21,13 @@
 - 포트/환경변수 확인: `.env`의 `SPRING_PORT`, `AI_PORT`, `AI_CHATBOT_PORT`, `NGINX_PORT`
 - 의심 시 Nginx 재시작: `docker compose restart nginx`
 
-### 2) 포트 충돌: 8080/8081/8000/8001 already in use
+### 2) 포트 충돌: 8085/8081/8000/8001 already in use
 원인
 - 로컬에 다른 프로세스가 포트를 선점
 조치
-- Windows PowerShell에서 포트 점유 확인: `netstat -ano | findstr :8080`
+- Windows PowerShell에서 포트 점유 확인: `netstat -ano | findstr :8085`
 - 해당 PID 종료 또는 `.env`에서 포트 변경 후 `docker compose up -d` 재기동
- - Nginx 기본 포트(호스트 8080) 충돌 시: `.env`의 `NGINX_PORT=8085` 등으로 변경
+ - Nginx 기본 포트(호스트 8085) 충돌 시: `.env`의 `NGINX_PORT=8090` 등으로 변경
 
 ### 3) Spring 접속 불가 또는 404
 확인

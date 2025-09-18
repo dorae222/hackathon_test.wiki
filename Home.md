@@ -10,17 +10,16 @@
 	docker compose up -d
 	```
 3) 접속 URL
-	- Web (Nginx): http://localhost:8080 (변경시 `.env`의 NGINX_PORT)
+	- Web (Nginx): http://localhost:8085 (변경시 `.env`의 NGINX_PORT)
 	- Spring Swagger: http://localhost:8081/swagger (변경시 `.env`의 SPRING_PORT)
 	- AI Vision Health: http://localhost:8000/health (변경시 `.env`의 AI_PORT)
 
 포트 요약
 | 구성 | 컨테이너 | 호스트 기본(.env) |
 |------|----------|-------------|
-| Nginx | 80 | 8080 |
+| Nginx | 80 | 8085 |
 | Spring | 8080 | 8081 |
 | ai-vision | 8000 | 8000 |
-| ai-chatbot | 8001 | 8001 |
 | ai-chatbot | 8001 | 8001 |
 
 ## 문서 네비게이션
@@ -33,7 +32,7 @@
 
 ## 트러블슈팅 (Troubleshooting)
 - 502 Bad Gateway: 대상 서비스 로그 확인 → 컨테이너 재시작
-- 포트 충돌(8080/8081/8000): `.env`에서 포트 변경 후 재기동
+- 포트 충돌(8085/8081/8000): `.env`에서 포트 변경 후 재기동
 - OpenAI 오류: `OPENAI_API_KEY` 설정 여부, 네트워크 상태 점검
 
 ## 협업 규칙 (간단 요약)
