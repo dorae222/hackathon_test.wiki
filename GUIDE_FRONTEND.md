@@ -1,5 +1,7 @@
 # 프론트엔드 담당자 가이드
 
+[Home](Home) · [Architecture](01-Architecture) · [API](02-API-Spec) · [Dev HowTo](03-Dev-HowTo) · [FAQ](FAQ) · [Troubleshooting](Troubleshooting)
+
 ## 1. 역할 및 개요
 Bootstrap 기반 정적 페이지로 사용자 입력(이미지 업로드)을 받아 API 결과(분류/유사 검색/문구)를 시각화.
 
@@ -18,7 +20,9 @@ frontend/
 ## 3. 실행 방법
 ```bash
 docker compose up -d nginx
-open http://localhost/
+# Windows는 브라우저에서 직접 입력
+# macOS는 'open' 명령 사용 가능
+open http://localhost:8080
 ```
 
 ## 4. 주요 기능 흐름

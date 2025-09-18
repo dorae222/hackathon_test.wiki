@@ -1,5 +1,7 @@
 # 02 API Spec
 
+[Home](Home) · [Architecture](01-Architecture) · [API](02-API-Spec) · [Dev HowTo](03-Dev-HowTo) · [FAQ](FAQ) · [Troubleshooting](Troubleshooting)
+
 ## 1. 개요
 이미지 업로드 기반 품종 분류, 유사 이미지 검색, 그리고 텍스트 기반 입양 문구 생성을 제공하는 REST API.
 모든 응답은 JSON이며 표준 응답 래퍼 적용을 권장합니다.
@@ -106,12 +108,12 @@
 
 ## 8. 테스트 예시 (curl)
 ```bash
-# 품종 분류
-echo "curl classify" && curl -F "file=@dog.jpg" http://localhost/api/v1/dogs/classify
+# 품종 분류 (through Nginx)
+echo "curl classify" && curl -F "file=@dog.jpg" http://localhost:8080/api/v1/dogs/classify
 
 # 유사 이미지 검색
-curl -F "file=@dog.jpg" http://localhost/api/v1/dogs/search-similar
+curl -F "file=@dog.jpg" http://localhost:8080/api/v1/dogs/search-similar
 
 # 입양 문구 생성
-curl -H 'Content-Type: application/json' -d '{"name":"초코","breed":"푸들","age":2}' http://localhost/api/v1/text/adoption-copy
+curl -H 'Content-Type: application/json' -d '{"name":"초코","breed":"푸들","age":2}' http://localhost:8080/api/v1/text/adoption-copy
 ```

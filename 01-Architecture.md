@@ -1,14 +1,16 @@
 # 01 Architecture
 
+[Home](Home) · [Architecture](01-Architecture) · [API](02-API-Spec) · [Dev HowTo](03-Dev-HowTo) · [FAQ](FAQ) · [Troubleshooting](Troubleshooting)
+
 ## 1. 시스템 개요
 강아지 품종 분류, 유사 이미지 검색, 입양 문구 생성 등 AI 기능을 제공하는 웹 서비스. 모든 구성요소는 Docker Compose로 오케스트레이션되며 Nginx가 외부 진입점(Reverse Proxy) 역할을 수행.
 
 ## 2. 컴포넌트 개요
 | 컴포넌트 | 기술 | 역할 | 주요 포트 |
 |----------|------|------|-----------|
-| Nginx | Nginx | 정적 자원 서빙, 리버스 프록시 | 80 |
+| Nginx | Nginx | 정적 자원 서빙, 리버스 프록시 | 80 (host 8080) |
 | Web (Browser) | HTML/CSS/JS (Bootstrap) | 사용자 인터페이스 | - |
-| Spring API | Spring Boot (Java) | 비즈니스 로직, API 게이트웨이 | 8080 |
+| Spring API | Spring Boot (Java) | 비즈니스 로직, API 게이트웨이 | 8080 (host 8081) |
 | AI Service | FastAPI (Python) | 이미지 분류, 유사 검색, 문구 생성 | 8000 |
 | 모델/인덱스 | PyTorch, 임베딩 인덱스 | 추론 및 유사도 검색 | - |
 
@@ -51,7 +53,6 @@ Spring --> User: {breed, confidence, requestId}
 ## 5. 환경 변수 (요약)
 | 변수 | 설명 | 예시 |
 |------|------|------|
-| AI_MODE | fake/real 모드 | real |
 | MODEL_PTH_PATH | PyTorch 모델 경로 | /app/models/dog_resnet50_120.pth |
 | CLASS_MAP_PATH | id→label 매핑 | /app/models/id2label_120.json |
 | OPENAI_MODEL | 문구 생성 모델 | gpt-4o-mini |

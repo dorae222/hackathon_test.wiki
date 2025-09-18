@@ -1,5 +1,7 @@
 # Spring Boot 담당자 가이드
 
+[Home](Home) · [Architecture](01-Architecture) · [API](02-API-Spec) · [Dev HowTo](03-Dev-HowTo) · [FAQ](FAQ) · [Troubleshooting](Troubleshooting)
+
 ## 1. 역할 및 구조
 - 프론트 요청 수신(`/api/*`) → 필요 시 AI 서비스 연계 → 응답 가공
 - 공통 예외 처리, 로깅, Swagger 문서 제공
@@ -24,9 +26,9 @@ Service -> Controller -> 사용자 응답
 ## 4. 실행 방법
 ```bash
 cd backend-spring
-./gradlew bootRun
+mvn -q -e -B spring-boot:run
 ```
-Swagger: http://localhost:8080/swagger
+Swagger: http://localhost:8081/swagger (Docker Compose 사용 시)
 
 ## 5. 예외 처리 전략 (제안)
 | 유형 | 예시 | HTTP | 대응 |
@@ -78,7 +80,7 @@ MDC.put("requestId", uuid);
 ## 11. 구성/설정 (application.yml) 권장 항목
 | 항목 | 설명 |
 |------|------|
-| 서버 포트 | 8080 |
+| 서버 포트 | 8080 (container) / 8081 (host) |
 | 업로드 크기 제한 | spring.servlet.multipart.max-file-size |
 | 타임아웃 | WebClient / RestTemplate 설정 |
 
