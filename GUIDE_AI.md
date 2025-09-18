@@ -40,12 +40,13 @@ curl http://localhost:8000/health
 `docker-compose.override.yml` 예시:
 ```yaml
 services:
-  ai:
+  ai-vision:
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     volumes:
-      - ./ai-service/app:/app/app
-      - ./ai-service/models:/app/models
-      - ./ai-service/index:/app/index
+      - ./ai-vision-service/app:/app/app
+      - ./ai-vision-service/models:/app/models
+      - ./ai-vision-service/index:/app/index
+      - ./ai-vision-service/data:/app/data:ro
 ```
 
 ## 5. 환경 변수 (.env)
@@ -62,10 +63,10 @@ services:
 ## 6. 추론 파이프라인 (분류)
 | 단계 | 내용 | 구현 위치 |
 |------|------|-----------|
-| 입력 수신 | multipart 이미지 수신 | main.py 엔드포인트 |
-| 디코딩/전처리 | PIL 변환, Resize, Normalize | util.py 또는 ai_real.py |
-| 모델 추론 | no_grad() forward | ai_real.py |
-| 후처리 | Softmax, Top-1 선택 | ai_real.py |
+| 입력 수신 | multipart 이미지 수신 | `app/main.py` 엔드포인트 |
+| 디코딩/전처리 | PIL 변환, Resize(456), Normalize | `app/model.py` (`predict_image`) |
+| 모델 추론 | no_grad() forward | `app/model.py` |
+| 후처리 | Sigmoid 확률, Top-1 선택 | `app/model.py` |
 | 매핑 | 클래스 ID → 텍스트 | CLASS_MAP_PATH 로딩 |
 | 응답 구성 | breed, confidence | main.py |
 
@@ -85,18 +86,20 @@ services:
 - GPU 이미지: `nvidia/cuda:12.1.1-cudnn8-runtime` + cu121 휠
 - `.dockerignore`로 `app/dog_breed/`, `models/`, `index/` 제외 (Compose 볼륨으로 제공)
 - OpenCV는 headless, apt는 `--no-install-recommends` 사용
-| 캐싱 | 동일 이미지 해시(MD5) → 결과 캐시 |
+ - 캐싱: 동일 이미지 해시(MD5) → 결과 캐시
 
 ## 9. 테스트 절차
 ```bash
 # 1. 헬스체크
 curl http://localhost:8000/health
-# 2. 품종 분류
+# 2. 품종 분류 (직접)
 curl -F "file=@dog.jpg" http://localhost:8000/classify
-# 3. 유사 이미지 검색
-curl -F "file=@dog.jpg" http://localhost:8000/search-similar
-# 4. 입양 문구 생성
-curl -H 'Content-Type: application/json' -d '{"name":"초코","breed":"푸들","age":2}' http://localhost:8000/adoption-copy
+# 3. 동물 목록/상세/이미지 (직접)
+curl http://localhost:8000/animals | head -c 300
+curl http://localhost:8000/animals/0
+curl -I http://localhost:8000/images/240719152359.jpg
+# 4. (프록시 경유) 챗봇
+curl -H 'Content-Type: application/json' -d '{"messages":[{"role":"user","content":"안녕"}]}' http://localhost:8085/ai/chat
 ```
 
 ## 10. 에러 코드(제안)

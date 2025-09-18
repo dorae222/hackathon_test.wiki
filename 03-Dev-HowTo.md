@@ -32,7 +32,7 @@ docker compose logs -f
 # 특정 서비스 로그
 docker compose logs -f spring
 # 컨테이너 재시작
-docker compose restart ai
+docker compose restart ai-vision
 # 중지 및 삭제
 docker compose down
 # 볼륨/네트워크까지 제거
@@ -55,7 +55,7 @@ mvn -q -e -B spring-boot:run
 
 ## 5. AI 서비스(FastAPI) 개발
 ```powershell
-cd ai-service/app
+cd ai-vision-service/app
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 헬스체크:
