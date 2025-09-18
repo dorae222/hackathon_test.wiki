@@ -6,9 +6,9 @@
 - 컨테이너 상태: `docker compose ps`
 - 개별 서비스 로그: `docker compose logs -f <service>` (예: `nginx`, `backend-spring`, `ai-vision-service`, `ai-chatbot`)
 - 헬스체크/Swagger로 직접 확인
-  - Nginx: http://localhost:8080
-  - Spring Swagger: http://localhost:8081/swagger
-  - ai-vision: http://localhost:8000/health
+  - Nginx: http://localhost:8080 (변경 시 `.env`의 NGINX_PORT 참고)
+  - Spring Swagger: http://localhost:8081/swagger (변경 시 `.env`의 SPRING_PORT 참고)
+  - ai-vision: http://localhost:8000/health (변경 시 `.env`의 AI_PORT 참고)
 
 ## 증상별 가이드
 
@@ -18,7 +18,7 @@
 - 업스트림 주소 변경 미반영
 조치
 - 대상 서비스 로그 확인 후 재시작: `docker compose restart backend-spring`
-- 포트/환경변수 확인: `.env`의 `SPRING_PORT`, `AI_VISION_PORT`, `AI_CHATBOT_PORT`
+- 포트/환경변수 확인: `.env`의 `SPRING_PORT`, `AI_PORT`, `AI_CHATBOT_PORT`, `NGINX_PORT`
 - 의심 시 Nginx 재시작: `docker compose restart nginx`
 
 ### 2) 포트 충돌: 8080/8081/8000/8001 already in use

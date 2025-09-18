@@ -10,16 +10,17 @@
 	docker compose up -d
 	```
 3) 접속 URL
-	- Web (Nginx): http://localhost:8080
-	- Spring Swagger: http://localhost:8081/swagger
-	- AI Vision Health: http://localhost:8000/health
+	- Web (Nginx): http://localhost:8080 (변경시 `.env`의 NGINX_PORT)
+	- Spring Swagger: http://localhost:8081/swagger (변경시 `.env`의 SPRING_PORT)
+	- AI Vision Health: http://localhost:8000/health (변경시 `.env`의 AI_PORT)
 
 포트 요약
-| 구성 | 컨테이너 | 호스트 기본 |
+| 구성 | 컨테이너 | 호스트 기본(.env) |
 |------|----------|-------------|
 | Nginx | 80 | 8080 |
 | Spring | 8080 | 8081 |
 | ai-vision | 8000 | 8000 |
+| ai-chatbot | 8001 | 8001 |
 | ai-chatbot | 8001 | 8001 |
 
 ## 문서 네비게이션
