@@ -8,14 +8,13 @@
 
 ## 2. 디렉터리 구조
 ```
-ai-service/
+ai-vision-service/
   app/
     main.py          # FastAPI 엔트리
-    ai_fake.py       # Fake 모드 로직
-    ai_real.py       # 실제 모델/오픈AI 호출 로직
-    util.py          # 공통 유틸 (전처리 등)
-  models/            # .pth, 클래스 맵 JSON
-  index/             # (선택) 유사 검색 인덱스/캐시
+    model.py         # PyTorch 모델 로딩/추론
+    train.py         # 간단 학습 스크립트(데모)
+  models/            # .pth, 클래스 맵 JSON (Compose 볼륨)
+  index/             # (선택) 유사 검색 인덱스/캐시 (Compose 볼륨)
 ```
 
 ## 3. 실행 & 헬스체크

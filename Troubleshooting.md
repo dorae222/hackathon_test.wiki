@@ -27,6 +27,7 @@
 조치
 - Windows PowerShell에서 포트 점유 확인: `netstat -ano | findstr :8080`
 - 해당 PID 종료 또는 `.env`에서 포트 변경 후 `docker compose up -d` 재기동
+ - Nginx 기본 포트(호스트 8080) 충돌 시: `.env`의 `NGINX_PORT=8085` 등으로 변경
 
 ### 3) Spring 접속 불가 또는 404
 확인

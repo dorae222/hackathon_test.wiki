@@ -13,7 +13,7 @@
    docker compose up -d
    ```
 3. 서비스 상태 확인
-   ```bash
+   ```powershell
    docker compose ps
    ```
 
@@ -91,6 +91,7 @@ curl http://localhost:8000/health
 | 이미지 업로드 실패 | 파일 크기 초과 | Nginx/Spring 제한 상향 조정 |
 | 모델 추론 느림 | 초기 로딩 지연 | 첫 요청 워밍업, 모델 경량화 |
 | OpenAI 실패 | 네트워크/쿼터 초과 | 재시도 로직 + Fake 모드 임시 전환 |
+| 포트 8080 충돌 | Windows에서 다른 프로세스(TNS Listener 등) 사용 | `.env`의 `NGINX_PORT`를 8085 등 다른 값으로 변경 후 `docker compose up -d` |
 
 ## 8. 로그/모니터링 기초
 ```bash
