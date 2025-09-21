@@ -3,42 +3,61 @@
 [Home](Home) · [Architecture](01-Architecture) · [API](02-API-Spec) · [Dev HowTo](03-Dev-HowTo) · [FAQ](FAQ) · [Troubleshooting](Troubleshooting)
 
 ## 1. 시스템 개요
-강아지 품종 분류, 유사 이미지 검색, 입양 문구 생성 등 AI 기능을 제공하는 웹 서비스. 모든 구성요소는 Docker Compose로 오케스트레이션되며 Nginx가 외부 진입점(Reverse Proxy) 역할을 수행.
+**멍글멍글**은 AI 기술을 활용한 반려견 입양 매칭 플랫폼입니다. 강아지 품종 분류, 사용자 맞춤형 반려견 추천, AI 챗봇을 통한 입양 상담 등의 기능을 제공합니다. 모든 구성요소는 Docker Compose로 오케스트레이션되며 Nginx가 외부 진입점(Reverse Proxy) 역할을 수행합니다.
+
+**주요 기능:**
+- 🐕 **품종 분류**: 이미지 기반 AI 품종 자동 분류 (PyTorch 모델)
+- 📋 **맞춤형 추천**: 사용자 라이프스타일 체크리스트 기반 반려견 매칭
+- 💬 **AI 챗봇**: 각 반려견별 개별 프로필 기반 맞춤형 상담  
+- 📊 **보호소 연동**: 실제 보호소 데이터와 이미지 연동 관리
+- 🗄️ **데이터 관리**: MySQL 기반 구조화된 반려견 정보 저장
 
 ## 2. 컴포넌트 개요
-| 컴포넌트 | 기술 | 역할 | 주요 포트 |
-|----------|------|------|-----------|
-| Nginx | Nginx | 정적 자원 서빙, 리버스 프록시 | 80 (host 8085) |
-| Web (Browser) | HTML/CSS/JS (Bootstrap) | 사용자 인터페이스 | - |
-| Spring API | Spring Boot (Java) | 비즈니스 로직, API 게이트웨이 | 8080 (host 8081) |
-| AI Service | FastAPI (Python) | 이미지 분류, 유사 검색, 문구 생성 | 8000 |
-| 모델/인덱스 | PyTorch, 임베딩 인덱스 | 추론 및 유사도 검색 | - |
+| 컴포넌트 | 기술 스택 | 주요 역할 | 컨테이너 포트 | 호스트 포트 |
+|----------|-----------|-----------|---------------|-------------|
+| **Nginx** | Nginx | 정적 파일 서빙, 리버스 프록시, 라우팅 | 80 | 8085 |
+| **Frontend** | HTML/CSS/JS, Bootstrap | 사용자 인터페이스, SPA | - | (Nginx 서빙) |
+| **Spring Boot** | Java, Maven, JPA | 비즈니스 로직, API 게이트웨이, DB ORM | 8080 | 8081 |
+| **AI Vision** | FastAPI, PyTorch | 이미지 분류, 동물 데이터 서빙 | 8000 | 8000 |
+| **AI Chatbot** | FastAPI, OpenAI API | 맞춤형 대화, 입양 상담 챗봇 | 8001 | 8001 |
+| **MySQL** | MySQL 8.0 | 동물 정보, 사용자 데이터 저장 | 3306 | 3308 |
 
 ## 3. 네트워크 및 요청 흐름
-```
-[Browser]
-   ↓ (HTTP /api/...)
-[Nginx]
-   ↓ (프록시)
-[Spring Boot] --(gRPC/HTTP 내부 호출 대체 가능)--> [FastAPI]
-   ↑ 결과 조립
-[Browser]
-```
-1. 사용자가 이미지를 업로드 (multipart/form-data)
-2. Nginx → Spring 전달
-3. Spring이 AI 필요 시 FastAPI 호출 (HTTP POST)
-4. FastAPI: (모델 로딩 → 추론 → 결과 JSON) 반환
-5. Spring: 응답 스키마 가공 후 최종 응답
 
-### 시퀀스 다이어그램(논리)
+### 3.1 전체 아키텍처 다이어그램
 ```
-User -> Nginx: POST /api/v1/dogs/classify
-Nginx -> Spring: /api/v1/dogs/classify
-Spring -> FastAPI: /internal/classify (image)
-FastAPI -> Model: infer(image)
-Model --> FastAPI: breed, confidence
-FastAPI --> Spring: {breed, confidence}
-Spring --> User: {breed, confidence, requestId}
+[사용자 브라우저]
+        ↓ HTTP
+    [Nginx :80 → :8085]
+        ↓ (리버스 프록시)
+┌──────────────────────────────────────────┐
+│ /api/* → [Spring Boot :8080 → :8081]    │ ←→ [MySQL :3306 → :3308]
+│ /ai/chat → [AI Chatbot :8001]           │
+│ /ai/* → [AI Vision :8000]               │
+│ /* → [Static Files (frontend/)]          │
+└──────────────────────────────────────────┘
+```
+
+### 3.2 주요 요청 흐름
+**1. 품종 분류 요청:**
+```
+[사용자] → [Nginx] → [Spring Boot] → [AI Vision] → [PyTorch 모델]
+   ↑          ↓           ↓             ↓              ↓
+   └── JSON 응답 ← JSON 조합 ← 비즈니스 로직 ← 분류 결과 ← 추론 결과
+```
+
+**2. 맞춤형 추천 요청:**  
+```
+[체크리스트] → [Spring Boot] → [MySQL 쿼리] + [AI Chatbot 호출]
+                    ↓                ↓              ↓
+               [결과 조합] ← [추천 동물 목록] ← [OpenAI API]
+```
+
+**3. AI 챗봇 대화:**
+```
+[사용자 메시지] → [Nginx] → [AI Chatbot] → [AI Vision (동물 정보)] + [OpenAI API]
+                    ↓           ↓                ↓                     ↓
+                [브라우저] ← [JSON 응답] ← [프롬프트 생성] ← [대화 생성]
 ```
 
 ## 4. 데이터 처리 파이프라인
